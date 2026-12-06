@@ -1,0 +1,11 @@
+# ワーカー用 (ECR s026191-lab-ai-worker へ push するイメージ)
+# API用 Dockerfile との違いは CMD だけ。中身のコードは共通で、
+# ワーカーはポートを開かず、SQSから1件処理して終了するワンショットタスク。
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+COPY app ./app
+USER node
+CMD ["node", "app/worker.js"]
